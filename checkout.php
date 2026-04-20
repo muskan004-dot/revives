@@ -1,295 +1,113 @@
 <?php
 include 'check.php';
 
-$user_id = $_SESSION['id'];
+$user_id = $_SESSION['id'] ?? 0;
+if (!$user_id) { header("Location: ./login/"); exit; }
 
-$user = $query->executeQuery("SELECT * FROM accounts WHERE id = $user_id")->fetch_assoc();
-$cart = $query->executeQuery("SELECT * FROM cart WHERE user_id = $user_id");
+$user = $query->rawQuery("SELECT * FROM accounts WHERE id = $user_id")[0];
+$cartItems = $query->getCartItems($user_id);
 
-$price_old_Sum = 0;
-$price_current_Sum = 0;
+if (empty($cartItems)) { header("Location: ./shoping-cart.php"); exit; }
+
+$total_price = 0;
+foreach ($cartItems as $item) { $total_price += $item['total_price']; }
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout</title>
-    <style>
-        body {
-            font-family: 'Arial', sans-serif;
-            background-color: #f8f8f8;
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        .container {
-            width: 90%;
-            overflow-x: auto;
-            margin: 40px auto;
-            background-color: #fff;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-        }
-
-        h2 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 25px;
-            font-size: 2.5em;
-            font-weight: bold;
-        }
-
-        h3 {
-            color: #333;
-            font-size: 1.5em;
-            margin-bottom: 15px;
-            text-decoration: underline;
-        }
-
-        .user-information,
-        .cart-summary {
-            margin-bottom: 40px;
-        }
-
-        .user-information ul {
-            list-style-type: none;
-            padding: 0;
-            font-size: 1.1em;
-            color: #555;
-        }
-
-        .user-information li {
-            margin-bottom: 12px;
-        }
-
-        .user-information li strong {
-            color: #7fad39;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 25px;
-        }
-
-        th,
-        td {
-            padding: 15px 20px;
-            text-align: left;
-            border: 1px solid #ddd;
-            font-size: 1.1em;
-        }
-
-        th {
-            background-color: #f1f1f1;
-            color: #7fad39;
-            font-weight: bold;
-        }
-
-        tr:nth-child(even) {
-            background-color: #f9f9f9;
-        }
-
-        tr:hover {
-            background-color: #e0f7fa;
-            transition: background-color 0.3s ease;
-        }
-
-        .total {
-            font-size: 1.4em;
-            font-weight: bold;
-            color: #333;
-            margin-top: 25px;
-            text-align: right;
-        }
-
-        .total p {
-            margin: 15px 0;
-        }
-
-        .total span {
-            color: rgb(255, 51, 0);
-        }
-
-        .price del {
-            color: rgb(255, 0, 0);
-            font-size: 14px;
-        }
-
-        .price {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .price span {
-            color: #7fad39;
-            font-weight: bold;
-        }
-
-        .cart-summary {
-            border-top: 2px solid #f1f1f1;
-            padding-top: 20px;
-        }
-
-        del {
-            font-weight: bold;
-        }
-
-
-        @media (max-width: 768px) {
-            .container {
-                width: 95%;
-                padding: 20px;
-            }
-
-            h2 {
-                font-size: 2em;
-            }
-
-            h3 {
-                font-size: 1.2em;
-            }
-
-            table th,
-            table td {
-                font-size: 1em;
-                padding: 10px;
-            }
-
-            .total p {
-                font-size: 1.2em;
-            }
-
-            .user-information ul {
-                font-size: 1em;
-            }
-
-            .price span {
-                font-size: 1em;
-            }
-
-            .price del {
-                font-size: 12px;
-            }
-        }
-
-        @media (max-width: 480px) {
-
-            .container {
-                width: 100%;
-                padding: 10px;
-            }
-
-            h2 {
-                font-size: 1.8em;
-            }
-
-            h3 {
-                font-size: 1.1em;
-            }
-
-            .user-information ul {
-                font-size: 0.9em;
-            }
-
-            table th,
-            table td {
-                font-size: 0.9em;
-                padding: 8px;
-            }
-
-            .price span {
-                font-size: 0.9em;
-            }
-
-            .total p {
-                font-size: 1em;
-            }
-
-            .cart-summary {
-                padding-top: 15px;
-            }
-        }
-    </style>
+    <title>Secure Checkout | Revive 3D</title>
+    <link rel="stylesheet" href="./src/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="./src/css/style.css">
 </head>
-
 <body>
 
-    <div class="container">
-        <h2>Checkout Summary</h2>
+    <?php include './includes/header.php'; ?>
 
-        <div class="user-information">
-            <h3>User Information</h3>
-            <ul>
-                <li><strong>Name:</strong> <?= htmlspecialchars($user['name']); ?></li>
-                <li><strong>Email:</strong> <?= htmlspecialchars($user['email']); ?></li>
-                <li><strong>Phone Number:</strong> <?= htmlspecialchars($user['number']); ?></li>
-            </ul>
-        </div>
-
-        <div class="cart-summary">
-            <h3>Cart Items</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>№</th>
-                        <th>Product Name</th>
-                        <th>Price</th>
-                        <th>Quantity</th>
-                        <th>Total</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php
-                    foreach ($cart as $index => $item) {
-                        $product_id = $item["product_id"];
-                        $product = $query->executeQuery("SELECT * FROM products WHERE id = $product_id")->fetch_assoc();
-                        $price_old = $product['price_old'];
-                        $price_current = $product['price_current'];
-
-                        $price_old_Sum += $price_old * $item['number_of_products'];
-                        $price_current_Sum += $price_current * $item['number_of_products'];
-                        ?>
-                        <tr>
-                            <td><?= $index + 1 ?></td>
-                            <td><?= htmlspecialchars($product['name']); ?></td>
-
-                            <td>
-                                <div class="price">
-                                    <del>$<?= number_format($price_old, 2); ?></del>
-                                    <span>$<?= number_format($price_current, 2); ?></span>
-                                </div>
-                            </td>
-
-                            <td><?= $item['number_of_products']; ?></td>
-
-                            <td>
-                                <div class="price">
-                                    <del>$<?= number_format($price_old * $item['number_of_products'], 2); ?></del>
-                                    <span>$<?= number_format($price_current * $item['number_of_products'], 2); ?></span>
-                                </div>
-                            </td>
-                        </tr>
-                        <?php
-                    }
-                    ?>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="total">
-            <p>Total (Old Price): <span><del>$<?= number_format($price_old_Sum, 2); ?></del></span></p>
-            <p>Total (Current Price): <span style="color: #7fad39">$<?= number_format($price_current_Sum, 2); ?></span>
-            </p>
+    <div class="hero-3d" style="padding: 100px 0 40px;">
+        <div class="container text-center">
+            <h1 class="hero-title-3d" style="font-size: 64px;">Secure Transaction</h1>
+            <p style="color: var(--slate); font-size: 18px;">Finalize your acquisition of premium artifacts.</p>
         </div>
     </div>
 
-</body>
+    <section style="padding: 40px 0 120px;">
+        <div class="container">
+            <form action="place_order.php" method="POST">
+                <div class="row">
+                    <!-- Billing Details -->
+                    <div class="col-lg-7">
+                        <div class="info-card-3d mb-4" style="padding: 40px;">
+                            <h3 style="font-weight: 800; margin-bottom: 30px;"><i class="fas fa-map-marker-alt text-primary"></i> Shipping Profile</h3>
+                            <div class="mb-4">
+                                <label style="font-size: 12px; font-weight: 800; text-transform: uppercase;">Full Name</label>
+                                <input type="text" value="<?= htmlspecialchars($user['name']) ?>" class="form-control" style="border-radius: 12px; height: 50px; background: #f4f6fb;" readonly>
+                            </div>
+                            <div class="mb-4">
+                                <label style="font-size: 12px; font-weight: 800; text-transform: uppercase;">Contact Vector</label>
+                                <input type="text" value="<?= htmlspecialchars($user['email']) ?>" class="form-control" style="border-radius: 12px; height: 50px; background: #f4f6fb;" readonly>
+                            </div>
+                            <div class="mb-4">
+                                <label style="font-size: 12px; font-weight: 800; text-transform: uppercase;">Physical Address</label>
+                                <textarea class="form-control" style="border-radius: 15px; min-height: 100px; border: 2px solid #f4f6fb;" placeholder="Enter your delivery coordinates..."></textarea>
+                            </div>
+                        </div>
 
+                        <div class="info-card-3d" style="padding: 40px;">
+                            <h3 style="font-weight: 800; margin-bottom: 30px;"><i class="fas fa-credit-card text-success"></i> Payment Method</h3>
+                            <div style="background: rgba(0, 184, 148, 0.05); border: 2px solid var(--primary); border-radius: 20px; padding: 20px; display: flex; align-items: center; gap: 15px;">
+                                <div style="background: var(--primary); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 800; color: var(--obsidian);">Pay on Delivery</div>
+                                    <div style="font-size: 12px; color: var(--slate);">Verify artifact authenticity upon arrival.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="col-lg-5">
+                        <div class="info-card-3d" style="position: sticky; top: 120px; padding: 40px;">
+                            <h3 style="font-weight: 800; margin-bottom: 30px;">Artifact Breakdown</h3>
+                            <?php foreach ($cartItems as $item): ?>
+                            <div class="d-flex justify-content-between mb-3" style="font-size: 14px; font-weight: 600;">
+                                <span style="color: var(--slate);"><?= htmlspecialchars($item['name']) ?> (x<?= $item['number_of_products'] ?>)</span>
+                                <span style="color: var(--obsidian);">$<?= number_format($item['total_price'], 2) ?></span>
+                            </div>
+                            <?php endforeach; ?>
+                            
+                            <hr style="opacity: 0.1; margin: 25px 0;">
+                            
+                            <div class="d-flex justify-content-between mb-2">
+                                <span style="font-weight: 600; color: var(--slate);">Subtotal</span>
+                                <span style="font-weight: 800; color: var(--obsidian);">$<?= number_format($total_price, 2) ?></span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-4">
+                                <span style="font-weight: 600; color: var(--slate);">Sustainability Opt-in</span>
+                                <span style="font-weight: 800; color: var(--primary);">$0.00</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between mb-4" style="font-size: 28px; font-weight: 900; color: var(--obsidian);">
+                                <span>Total</span>
+                                <span>$<?= number_format($total_price, 2) ?></span>
+                            </div>
+
+                            <button type="submit" name="place_order" class="btn-3d w-100" style="justify-content: center; padding: 20px; font-size: 20px; letter-spacing: 1px;">
+                                CONFIRM ACQUISITION
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <?php include './includes/footer.php'; ?>
+
+</body>
 </html>

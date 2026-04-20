@@ -13,7 +13,7 @@ $seller_id = $_SESSION['id'];
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="../favicon.ico">
-    <title>AdminLTE 3 | My Products</title>
+    <title>Muskan Seller | My Products</title>
     <?php include 'includes/css.php'; ?>
     <link rel="stylesheet" href="../src/css/card.css" type="text/css">
 </head>
@@ -113,8 +113,8 @@ $seller_id = $_SESSION['id'];
                         ?>
                         <div class="col-lg-2 col-md-4 col-sm-6">
                             <div class="product__item">
-                                <div class="product__item__pic set-bg"
-                                    data-setbg="../src/images/products/<?php echo $productImages[0]['image_url']; ?>">
+                                <div class="product__item__pic" 
+                                     style="background-image: url('../img.php?name=<?php echo urlencode($productImages[0]['image_url']); ?>'); background-size: cover; background-position: center; border-radius: 12px; overflow: hidden; position: relative;">
                                     <ul class="product__item__pic__hover" style="height: 20px;">
                                         <li><a href="#" onclick="delete_product(<?php echo $product['id']; ?>)"><i
                                                     class="fa fa-trash"></i></a></li>

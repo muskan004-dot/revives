@@ -6,10 +6,10 @@ class Database
 
     public function __construct()
     {
-        $servername = "localhost";
+        $servername = "db";
         $username = "root";
-        $password = "";
-        $dbname = "marketplace";
+        $password = "root";
+        $dbname = "ecoexchange";
 
         $this->conn = new mysqli($servername, $username, $password, $dbname);
 
@@ -41,6 +41,11 @@ class Database
             die("ERROR: " . $this->conn->error);
         }
         return $result;
+    }
+
+    public function rawQuery($sql)
+    {
+        return $this->executeQuery($sql)->fetch_all(MYSQLI_ASSOC);
     }
 
     public function select($table, $columns = "*", $condition = "")
@@ -76,7 +81,7 @@ class Database
 
     public function hashPassword($password)
     {
-        return hash_hmac('sha256', $password, 'iqbolshoh');
+        return hash_hmac('sha256', $password, 'muskan');
     }
 
     public function authenticate($username, $password, $table)
@@ -268,5 +273,15 @@ class Database
         } else {
             return false;
         }
+    }
+
+    public function getReviews($product_id)
+    {
+        $sql = "SELECT r.*, a.name as user_name 
+                FROM reviews r 
+                JOIN accounts a ON r.user_id = a.id 
+                WHERE r.product_id = $product_id 
+                ORDER BY r.created_at DESC";
+        return $this->rawQuery($sql);
     }
 }

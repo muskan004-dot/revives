@@ -1,6 +1,6 @@
-CREATE DATABASE IF NOT EXISTS marketplace;
+CREATE DATABASE IF NOT EXISTS ecoexchange;
 
-USE marketplace;
+USE ecoexchange;
 
 CREATE TABLE accounts (
   id INT(11) NOT NULL AUTO_INCREMENT,
@@ -64,6 +64,39 @@ CREATE TABLE wishes (
   FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 );
 
+CREATE TABLE reviews (
+  id INT(11) NOT NULL AUTO_INCREMENT,
+  product_id INT(11) NOT NULL,
+  user_id INT(11) NOT NULL,
+  rating INT(11) NOT NULL,
+  comment TEXT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES accounts(id) ON DELETE CASCADE
+);
+
+CREATE TABLE orders (
+  id INT(11) NOT NULL AUTO_INCREMENT,
+  user_id INT(11) NOT NULL,
+  total_price DECIMAL(10,2) NOT NULL,
+  status ENUM('pending','completed','shipped','cancelled') NOT NULL DEFAULT 'pending',
+  order_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  FOREIGN KEY (user_id) REFERENCES accounts(id) ON DELETE CASCADE
+);
+
+CREATE TABLE order_items (
+  id INT(11) NOT NULL AUTO_INCREMENT,
+  order_id INT(11) NOT NULL,
+  product_id INT(11) NOT NULL,
+  quantity INT(11) NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  PRIMARY KEY (id),
+  FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+);
+
 -- ==============================  
 -- 📥 DATA INSERTION (COMPLETE)  
 -- ==============================  
@@ -71,16 +104,28 @@ CREATE TABLE wishes (
 -- ==============================  
 
 INSERT INTO accounts (id, name, number, email, username, password, role, status, registration_date) VALUES
-(1, 'Iqbolshoh', '+998997799333', 'Iqbolshoh@gmail.com', 'Iqbolshoh', '52be5ff91284c65bac56f280df55f797a5c505f7ef66317ff358e34791507027', 'admin', 'active', '2024-05-14 11:17:25'),
-(2, 'seller', '+998997733999', 'seller@gmail.com', 'seller', '52be5ff91284c65bac56f280df55f797a5c505f7ef66317ff358e34791507027', 'seller', 'active', '2024-05-14 11:17:25'),
-(3, 'user', '+998993399777', 'user@gmail.com', 'user', '52be5ff91284c65bac56f280df55f797a5c505f7ef66317ff358e34791507027', 'user', 'active', '2024-05-14 11:17:25'),
-(4, 'userAKA', '+998993399177', 'userAKA@gmail.com', 'userAKA', '52be5ff91284c65bac56f280df55f797a5c505f7ef66317ff358e34791507027', 'user', 'active', '2024-05-14 11:17:25');
+(1, 'Muskan', '+911234567890', 'muskan@gmail.com', 'Muskan', '9adfb244d1d6d887f36bcb3fabc72b2eea52aa1efb803aab27d9fae22a28ae9d', 'admin', 'active', '2026-04-20 11:17:25'),
+(2, 'seller', '+919988776655', 'seller@gmail.com', 'seller', '9adfb244d1d6d887f36bcb3fabc72b2eea52aa1efb803aab27d9fae22a28ae9d', 'seller', 'active', '2026-04-20 11:17:25'),
+(3, 'user', '+911122334455', 'user@gmail.com', 'user', '9adfb244d1d6d887f36bcb3fabc72b2eea52aa1efb803aab27d9fae22a28ae9d', 'user', 'active', '2026-04-20 11:17:25'),
+(4, 'userAKA', '+915566778899', 'userAKA@gmail.com', 'userAKA', '9adfb244d1d6d887f36bcb3fabc72b2eea52aa1efb803aab27d9fae22a28ae9d', 'user', 'active', '2026-04-20 11:17:25');
 
 INSERT INTO categories (id, category_name) VALUES
-(1, 'Phone'),
-(2, 'Tablet'),
-(3, 'Computer'),
-(4, 'Television');
+(1,  'Phone'),
+(2,  'Tablet'),
+(3,  'Computer'),
+(4,  'Television'),
+(5,  'Electronics'),
+(6,  'CDs & Music'),
+(7,  'Vinyl Records'),
+(8,  'Clothing & Fashion'),
+(9,  'Books & Literature'),
+(10, 'Collectibles'),
+(11, 'Gaming & Consoles'),
+(12, 'Cameras & Photo'),
+(13, 'Sports & Outdoors'),
+(14, 'Home & Garden'),
+(15, 'Musical Instruments'),
+(16, 'Toys & Hobbies');
 
 INSERT INTO products (name, category_id, seller_id, price_old, price_current, description, rating, quantity) VALUES
 ('Tecno Spark 20', 1, 2, 350, 249, ' Display: 6.78 (2460x1080), Full HD, IPS; Screen refresh rate: 120 Hz; Screen features: touch screen, scratch-resistant glass, color screen. Number of main (rear) cameras: 3; Main camera resolution: 108 MP; Front camera resolution: 32 MP; Max. video resolution: 2K; Video recording (main camera): 1920x1080; Headphone output: mini-jack 3.5 mm. Processor: MediaTek Helio G99; Characteristics - frequency: 2200 MHz; number of cores: 8; 2x2.2 GHz Cortex-A76, 6x2.0 GHz Cortex-A55; video processor: Mali-G57 MC2; Built-in memory: 256 GB; RAM: 8 GB; Memory card slot: available. Battery capacity: 5000 mAh; Charging connector type: USB-C; Charging functions: fast charging. Number of SIM cards: Dual nanoSIM; Communication standard: 2G, 3G, 4G LTE, 2G/3G/4G (LTE), 4G; Wireless interfaces: Bluetooth, NFC, Wi-Fi, GPS. Features: accelerometer, gyroscope, light sensor, proximity sensor, compass, face recognition sensor, fingerprint scanner, pedometer. Authentication: face unlock, fingerprint scanner. Body type: classic; Body material: plastic; Protection level: IP53, IPX5; Smartphone weight: 206 g; Dimensions (WxDxH): 76.61x168.61x8.4 mm. OS version: Android 13 at the beginning of sales. Factory equipment: documentation, charger, protective film (sticky to the screen)', 5.0, 25),

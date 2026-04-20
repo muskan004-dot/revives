@@ -2,10 +2,8 @@
 { ?>
 
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
-        <a href="./" class="brand-link">
-            <img src="../src/images/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3"
-                style="opacity: .8">
-            <span class="brand-text font-weight-light">AdminLTE 3</span>
+        <a href="./" class="brand-link" style="text-align: center; background: #111;">
+            <span class="brand-text font-weight-bold" style="font-family: 'Playfair Display', serif; font-size: 22px; letter-spacing: 1px;">MUSKAN ADMIN</span>
         </a>
 
         <div class="sidebar">
@@ -14,7 +12,7 @@
                     <img src="../src/images/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
                 </div>
                 <div class="info">
-                    <a href="#" class="d-block"><?php echo $_SESSION['name']; ?></a>
+                    <a href="#" class="d-block">Muskan</a>
                 </div>
             </div>
 
@@ -45,6 +43,13 @@
                                 </a>
                             </li>
                         </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="orders.php" class="nav-link <?php echo ($Menu === 'orders') ? 'active' : ''; ?>">
+                            <i class="nav-icon fas fa-shopping-cart"></i>
+                            <p>Orders</p>
+                        </a>
                     </li>
 
                     <li class="nav-item">

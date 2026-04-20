@@ -113,7 +113,7 @@
 
     document.getElementById('image').addEventListener('change', function () {
       let files = document.getElementById('image').files;
-      let fileLabel = document.getElementById('fileLabel');
+      let fileLabel = document.querySelector('.custom-file-label');
       fileLabel.textContent = files.length + ' files selected.';
     });
   </script>

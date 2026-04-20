@@ -95,27 +95,17 @@ if (isset($_POST['submit'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-    <link rel="icon" href="../favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../src/css/login.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <style>
-        body {
-            height: 100vh;
-        }
-
-        .error-message {
-            color: red;
-            font-size: 12px;
-            margin-top: 5px;
-        }
-    </style>
 </head>
 
 <body>
     <div class="form-container">
-        <h1>Login</h1>
+        <div class="brand-title">REVIVE</div>
+        <div class="sub-title">Premium Marketplace</div>
+        <h1>Welcome Back</h1>
         <form method="post" action="">
             <div class="form-group">
                 <label for="username">Username or Email</label>
