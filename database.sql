@@ -100,8 +100,6 @@ CREATE TABLE order_items (
 -- ==============================  
 -- 📥 DATA INSERTION (COMPLETE)  
 -- ==============================  
--- DEFAULT PASSWORD: "IQBOLSHOH" (HASHED FOR SECURITY)  
--- ==============================  
 
 INSERT INTO accounts (id, name, number, email, username, password, role, status, registration_date) VALUES
 (1, 'Muskan', '+911234567890', 'muskan@gmail.com', 'Muskan', '9adfb244d1d6d887f36bcb3fabc72b2eea52aa1efb803aab27d9fae22a28ae9d', 'admin', 'active', '2026-04-20 11:17:25'),
